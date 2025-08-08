@@ -1,0 +1,120 @@
+[
+{
+	"uri": "//localhost:1313/1-introduce/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Introduction to DLP on AWS This system focuses on building and deploying a Data Loss Prevention (DLP) system on the AWS cloud platform. The main objective is to detect, prevent, and alert in real-time when sensitive data is uploaded to the storage system.\nIn the era of digital transformation and remote work, ensuring that sensitive data is not leaked during cloud interactions is essential. This workshop simulates a real-world scenario: users upload data to the system — and the system will automatically inspect the content and process it accordingly, while also logging and alerting if any security policy violation is detected.\nDeployment Scenario Users will upload files to an S3 Upload Bucket. An AWS Lambda function is triggered to inspect the file content:\nIf the file contains sensitive information (e.g., national ID numbers, emails, tax codes, confidential documents\u0026hellip;), the Lambda function will:\nAutomatically delete the file from the S3 bucket. Send an alert via SNS to the administrator. Log the event in CloudWatch Logs. If the file is valid, the system will:\nMove the file to the main S3 bucket for long-term storage. All activities are monitored and logged using AWS services such as CloudWatch and VPC Flow Logs.\nAWS Services Used Amazon S3: Stores user data (Upload \u0026amp; Main buckets). AWS Lambda: Inspects and processes file content in real-time. Amazon SNS: Sends alerts when sensitive data is detected. CloudWatch: Monitors logs, performance, and system events. IAM: Manages access and permissions for services. VPC + VPC Flow Logs: Monitors network flows and detects unusual access. EC2 (optional): Simulates user environment or hosts inspection tools. Project Objectives Upon completing this project, learners will:\nUnderstand the process of detecting and preventing data loss on the cloud. Learn how to combine various AWS services to automate inspections and alerts. Design a simple DLP architecture applicable to real-world business scenarios. Build a logging, auditing, and event-driven response system for security. Prerequisites Basic knowledge of AWS (S3, IAM, Lambda). Understanding of sensitive data and data leakage concepts. Familiarity with using AWS Console or CLI to operate services. "
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/3.1-public-instance/",
+	"title": "Create SNS",
+	"tags": [],
+	"description": "",
+	"content": " Search for Amazon Simple Notification Service Click Create Topic\nOn the Create Topic page: Select Standard In the Name field, enter: DLP-test In the Display name field, enter: Cảnh báo DLP (DLP Alert) Finally, click Create Topic\nNext, create a subscription On the page after successfully creating the topic Click Subscriptions, then click Create subscription\nIn this step: In the Topic ARN field, select the ARN of the topic you just created For Protocol, choose Email In Endpoint, enter the email address you want to receive notifications Then click Create subscription\nYou will now receive a confirmation email Click the confirmation link in the email After clicking, you will receive a success notification\nThe interface after successful confirmation:\n"
+},
+{
+	"uri": "//localhost:1313/2-prerequiste/2.1-createec2/2.1.1-createvpc/",
+	"title": "Create VPC",
+	"tags": [],
+	"description": "",
+	"content": "Create a VPC named Lab VPC Go to the VPC service management console Select Your VPCs. Click Create VPC. On the Create VPC screen: Under Resources to create, check the VPC and more box. In the Name tag field, enter DLP-VPC. In the IPv4 CIDR field, enter: 10.0.0.0/16. Leave other settings as default. Click Create VPC. VPC is successfully created. Configure Subnet settings: Navigate to the Subnets section under your VPC. Select the Public Subnet. Click Edit subnet settings. Enable Auto-assign public IPv4 address Click Save. "
+},
+{
+	"uri": "//localhost:1313/",
+	"title": "DLP on AWS",
+	"tags": [],
+	"description": "",
+	"content": "Deploying a DLP System on AWS Overview In this workshop, you will learn how to build a Data Loss Prevention (DLP) system on the Amazon Web Services (AWS) platform. The system is capable of inspecting files uploaded to S3, processing sensitive data using AWS Lambda, and sending automated alerts via Amazon SNS. All activities will be logged for monitoring, analysis, and security purposes.\nContent Introduction to the DLP system and overall architecture Preparation steps: create VPC, S3, IAM, Lambda Connecting the components of the system Monitoring setup with CloudWatch \u0026amp; system logging Setting up automated alerts using SNS Testing the DLP system functionality Cleaning up resources to avoid unnecessary costs "
+},
+{
+	"uri": "//localhost:1313/2-prerequiste/2.1-createec2/",
+	"title": "Prepare EC2 and VPC",
+	"tags": [],
+	"description": "",
+	"content": "In this step, we will create a VPC and EC2 instance to set up a virtual networking environment:\nTo learn how to create EC2 instances and a VPC with public/private subnets, you can refer to the lab:\nIntroduction to Amazon IAM Contents Create VPC Create Public Linux EC2 Instance "
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/3.2-createlambda/",
+	"title": "Create Lambda",
+	"tags": [],
+	"description": "",
+	"content": " Create a Lambda function Search for the Lambda service Click Create a function\nOn the function creation page: Choose Author from scratch Enter a name for the Lambda function Select Python 3.13 or the latest version Select x86_64, then click Create function\nAfter successfully creating the function, go to the top menu and select Configuration \u0026gt; Permissions Click on the Lambda execution role that was automatically created\nYou will be redirected to the IAM service to update permissions Click Add permissions \u0026gt; Attach policies Search for AmazonS3ReadOnlyAccess, select it, then click Add permissions\nGo back to Lambda \u0026gt; Configuration \u0026gt; Triggers Click Add trigger\nAdd S3 as a trigger Choose S3 Select the existing S3 bucket Choose the event type: PUT In the optional Suffix field, enter: .txt Check the box and click Add Repeat this process to add the s3-upload bucket\nAdd code to the Lambda function In the Code section, paste your code Make sure to update the S3 bucket name and SNS topic ARN accordingly Click Deploy to apply changes import boto3\rimport gzip\rimport json\rfrom io import BytesIO\rs3 = boto3.client(\u0026#39;s3\u0026#39;)\rsns = boto3.client(\u0026#39;sns\u0026#39;)\rSNS_TOPIC_ARN = \u0026#39;abc\u0026#39;\rSAFE_BUCKET = \u0026#39;dlp-s3-307\u0026#39; # Bucket đích chứa file hợp lệ\rdef lambda_handler(event, context):\rfor record in event[\u0026#39;Records\u0026#39;]:\rbucket = record[\u0026#39;s3\u0026#39;][\u0026#39;bucket\u0026#39;][\u0026#39;name\u0026#39;]\rkey = record[\u0026#39;s3\u0026#39;][\u0026#39;object\u0026#39;][\u0026#39;key\u0026#39;]\rprint(f\u0026#34;[INFO] Đang xử lý file: {key} từ bucket: {bucket}\u0026#34;)\rtry:\rresponse = s3.get_object(Bucket=bucket, Key=key)\rfile_data = response[\u0026#39;Body\u0026#39;].read()\r# Giải nén nếu file là .gz\rif key.endswith(\u0026#39;.gz\u0026#39;):\rprint(\u0026#34;[INFO] File là định dạng .gz, tiến hành giải nén\u0026#34;)\rwith gzip.GzipFile(fileobj=BytesIO(file_data)) as f:\rlines = f.read().decode(\u0026#39;utf-8\u0026#39;)\relse:\rlines = file_data.decode(\u0026#39;utf-8\u0026#39;)\r# Kiểm tra nội dung nhạy cảm\rif \u0026#39;password\u0026#39; in lines or \u0026#39;gmail.com\u0026#39; in lines:\rprint(f\u0026#34;[ALERT] Phát hiện nội dung nhạy cảm trong file: {key}\u0026#34;)\r# Gửi cảnh báo SNS\rsns.publish(\rTopicArn=SNS_TOPIC_ARN,\rSubject=\u0026#34;CẢNH BÁO DLP\u0026#34;,\rMessage=f\u0026#34;Phát hiện nội dung nhạy cảm trong file \u0026#39;{key}\u0026#39; ở bucket \u0026#39;{bucket}\u0026#39;!\u0026#34;\r)\r# Di chuyển sang quarantine\rsafe_key = f\u0026#34;quarantine/{key}\u0026#34;\rs3.copy_object(Bucket=bucket, CopySource={\u0026#39;Bucket\u0026#39;: bucket, \u0026#39;Key\u0026#39;: key}, Key=safe_key)\rs3.delete_object(Bucket=bucket, Key=key)\rprint(f\u0026#34;[INFO] File {key} đã bị xoá và di chuyển sang {safe_key}\u0026#34;)\relse:\r# Nếu an toàn, chuyển sang bucket chính (dlp-s3-307)\rs3.copy_object(\rBucket=SAFE_BUCKET,\rCopySource={\u0026#39;Bucket\u0026#39;: bucket, \u0026#39;Key\u0026#39;: key},\rKey=key\r)\rs3.delete_object(Bucket=bucket, Key=key)\rprint(f\u0026#34;[OK] File {key} là an toàn → đã chuyển sang bucket \u0026#39;{SAFE_BUCKET}\u0026#39;\u0026#34;)\rexcept Exception as e:\rprint(f\u0026#34;[ERROR] Xảy ra lỗi khi xử lý file {key}: {str(e)}\u0026#34;) "
+},
+{
+	"uri": "//localhost:1313/2-prerequiste/2.2-taos3/",
+	"title": "Create S3 and VPC Flow Logs",
+	"tags": [],
+	"description": "",
+	"content": "Create S3 Buckets for the DLP Lab Go to the Amazon S3 Console Click Create bucket. On the Create bucket screen: In the Bucket name field, enter dlp-s3-317. Leave all other settings as default. Scroll down and click Create bucket. Repeat the steps above to create a second bucket for file uploads. Now you should have two S3 buckets: One upload bucket for receiving uploaded files One main bucket where valid files will be stored if no sensitive data is found. After successfully creating the buckets: Select a bucket and click Copy ARN. Go back to the VPC Dashboard and select the VPC you created earlier. Then choose Flow Logs. Click Create Flow Log. On the Create VPC Flow Log screen: In the Name field, enter a name for your flow log. Under Filter, select All. Under Maximum aggregation interval, choose 10 minutes. In the Destination section, select S3 bucket. Paste the ARN of the dlp-s3-317 bucket into the ARN field. After completing the above steps: Go back to the S3 console and select the S3-upload bucket. Create an Event notification: Set a name for the event Leave Prefix blank For Suffix, enter .txt Under Event type, select PUT "
+},
+{
+	"uri": "//localhost:1313/2-prerequiste/",
+	"title": "Preparation Steps",
+	"tags": [],
+	"description": "",
+	"content": "Objectives of This Section In this section, we will set up the required AWS services to deploy a DLP (Data Loss Prevention) system on AWS. These components include: S3, Lambda, SNS, IAM Role, CloudWatch, EC2, VPC, and VPC Flow Logs.\nThe system is designed to detect and handle sensitive data uploaded via the S3 Bucket. If a policy violation is detected, Lambda will automatically delete the file and send an alert via SNS.\nStep-by-step Tasks: Create VPC and Security Groups Launch EC2 Instance Create S3 Buckets Enable VPC Flow Logs (optional) Create IAM Role for Lambda Create Lambda Function to process files Create SNS Topic for alerts Enable CloudWatch Logs You must have an AWS account with admin privileges, or at minimum permissions to work with IAM, S3, Lambda, SNS, CloudWatch and VPC services.\n"
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/3.3-creates3notify/",
+	"title": "Create IAM Role",
+	"tags": [],
+	"description": "",
+	"content": " Configure IAM Go to the IAM service and select Roles Click Create role\nOn the Create Role page: Select AWS Services Choose EC2 Click Next\nContinue by clicking Next In the name section, enter: dlp-flow-role Finally, click Create role\nSelect the dlp-flow-role you just created Click Add permissions \u0026gt; Create inline policy Switch to the JSON tab Paste the code below, and make sure to update the Resource section accordingly\n{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Sid\u0026#34;: \u0026#34;AllowVPCTrafficLogsToS3\u0026#34;,\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-s3-317/*\u0026#34;\r}\r]\r} Next, enter a name for the Policy and click Create policy\nStill in IAM, find the DLP-lambda-xxx role that was automatically created when the Lambda function was set up\nClick Add permissions \u0026gt; Create inline policy Switch to the JSON tab\nCreate the following Policies: role-s3 role-s3-file role-sns\n**code S3**\r{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: [\r\u0026#34;s3:GetObject\u0026#34;,\r\u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;s3:DeleteObject\u0026#34;\r],\r\u0026#34;Resource\u0026#34;: [\r\u0026#34;arn:aws:s3:::dlp-upload-staging/*\u0026#34;\r]\r}\r]\r} **code role-s3-file**\r{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: [\r\u0026#34;s3:GetObject\u0026#34;,\r\u0026#34;s3:DeleteObject\u0026#34;\r],\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-upload-staging/*\u0026#34;\r},\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-s3-307/*\u0026#34;\r}\r]\r} **code sns**\r{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;sns:Publish\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:sns:ap-southeast-1:xxxx:DLP-test\u0026#34;\r}\r]\r} "
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/",
+	"title": "Establish Connection",
+	"tags": [],
+	"description": "",
+	"content": "In this step, we will set up a secure connection to EC2 instances located in both public and private subnets using AWS Session Manager – a powerful tool that does not require opening SSH ports or using a Bastion Host.\nThis connection configuration enhances security, adheres to internal policies, and simplifies system administration.\nObjectives Connect to public EC2 instances using Session Manager Connect services together to form the complete DLP system "
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/3.4-createcloudwatch/",
+	"title": "Create CloudWatch",
+	"tags": [],
+	"description": "",
+	"content": " Access CloudWatch Check the Log Group section If you see a file like the one in the image, then it\u0026rsquo;s working correctly If not, try uploading a file to S3 to trigger logs or verify the Region setting\nUpload a file to S3 Note: Make sure the EC2-Client has the appropriate permissions After a successful upload, return to Log Group to verify that logs are being recorded\nOnce you\u0026rsquo;re in the Log Group Check the most recent logs\nClick the latest log to view the detailed log entry This confirms that log recording is working successfully\n"
+},
+{
+	"uri": "//localhost:1313/4-s3log/",
+	"title": "DLP System Results",
+	"tags": [],
+	"description": "",
+	"content": "After completing all configuration steps, the DLP (Data Loss Prevention) system on AWS is now operating stably, with the following capabilities:\nDetect sensitive content such as account credentials or personal emails in .txt, .gz, .log, and .pdf files Alert via Amazon SNS by sending emails to administrators Move files containing sensitive data to the quarantine/ folder Log activities through AWS CloudWatch Prevent file deletion using CloudTrail to monitor API activities Operation Illustration User uploads a sensitive file Example: A file named test2.txt.gz contains the keyword \u0026quot;gmail.com\u0026quot;\nSensitive content is detected and actions are taken Alert is sent via SNS File is moved to quarantine/ Event is logged in CloudWatch File is successfully quarantined Conclusion This DLP system helps organizations:\nAutomate input file inspection Protect sensitive data Reduce the risk of data leakage Meet internal security requirements or compliance regulations The system is also extendable to integrate with:\nAmazon Macie for advanced PII detection EventBridge for handling more complex events Firewall or WAF if the system is expanded to Web/API "
+},
+{
+	"uri": "//localhost:1313/6-cleanup/",
+	"title": "Clean Up DLP Resources",
+	"tags": [],
+	"description": "",
+	"content": "After completing the lab on deploying a Data Loss Prevention (DLP) system on AWS, you should clean up unused resources to avoid unnecessary costs.\nDelete EC2 Instance (if using an EC2 client to upload files) Go to the EC2 Management Console. Select Instances and check the client instance (if used). Choose Instance state \u0026gt; Terminate instance \u0026gt; Confirm Terminate. Delete the associated Security Group. Delete VPC Go to the VPC Console. Click Your VPCs from the left menu. Select the VPC created for the DLP system (e.g., named DLP-VPC). Click Actions \u0026gt; Delete VPC. Confirm by clicking Delete VPC. Delete Lambda Function Go to the AWS Lambda Console. Find the function named DLP-lamb. Select the function \u0026gt; Actions \u0026gt; Delete \u0026gt; Confirm deletion. Delete SNS Topic \u0026amp; Subscription Go to the SNS Console. Select Topics \u0026gt; Choose the topic DLP-Alert-Topic. Click Delete topic. If you created an email subscription, delete the subscription first if the topic cannot be deleted. Delete CloudWatch Logs Go to CloudWatch Logs. Select the Log Groups /aws/lambda/DLP-lamb and /aws/cloudtrail/DLP \u0026gt; Actions \u0026gt; Delete log group. Delete S3 Buckets Go to the S3 Console. Delete the following buckets: dlp-upload-staging dlp-s3-307 (main bucket) Any session log buckets, if present Note: You must Empty the bucket before deleting it. Delete IAM Role Go to the IAM Console. Find the role named DLP-lamb-role-xxxxx. Select the role \u0026gt; Click Delete \u0026gt; Confirm by entering the role name. "
+},
+{
+	"uri": "//localhost:1313/3-accessibilitytoinstances/3.5-s3noti/",
+	"title": "Configure Event Notification for S3",
+	"tags": [],
+	"description": "",
+	"content": " Access the S3 bucket used for user uploads (e.g., dlp-upload-staging) Click on the created S3 bucket Navigate to the Properties tab Scroll down to the Event notifications section Click Create event notification Enter a name for the notification, e.g., TriggerDLPScan Choose Event types: PUT In the Suffix field, enter: .txt, .gz, .log, .pdf Choose Destination type: Lambda function Select the Lambda function: DLP-lamb Click Save changes Test by uploading a .txt, .gz, or .log file containing sensitive keywords (e.g., password, gmail.com) Go to CloudWatch Logs to verify whether the Lambda function was triggered If configured correctly, the Lambda function will: Detect sensitive content Send alerts via SNS Move the file to the quarantine folder (quarantine/) Log the process to CloudWatch "
+},
+{
+	"uri": "//localhost:1313/2-prerequiste/2.1-createec2/2.1.3-createec2linux/",
+	"title": "Create Public Linux EC2",
+	"tags": [],
+	"description": "",
+	"content": " Go to the EC2 service management console Select Instances. Click Launch instances. On the Launch an instance page: In the Name and tags section, enter DLP-Client. Under Application and OS Images (Amazon Machine Image), select Amazon Linux. Under Instance type: Select t2.micro. In the Key pair name – required section, click Create new key pair. On the Create key pair screen: Enter Client-key in the Key pair name field. Leave all other settings as default. Click Create key pair. Configure Network settings: Click Edit. For VPC – required, choose DLP-VPC. For Subnet, choose project-subnet-public1-us-east-1a. For Firewall (security groups), select Create security group. Set the Security group name to SG-client. Then click Launch instance. Wait 5–10 minutes until the EC2 instance shows 2/2 checks – indicating successful launch. "
+},
+{
+	"uri": "//localhost:1313/categories/",
+	"title": "Categories",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/tags/",
+	"title": "Tags",
+	"tags": [],
+	"description": "",
+	"content": ""
+}]

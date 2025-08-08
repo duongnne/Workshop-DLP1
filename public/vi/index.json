@@ -1,0 +1,120 @@
+[
+{
+	"uri": "//localhost:1313/vi/1-introduce/",
+	"title": "Giới thiệu",
+	"tags": [],
+	"description": "",
+	"content": "Giới thiệu về DLP trên AWS Hệ Thống DLP này tập trung vào việc xây dựng và triển khai hệ thống DLP (Data Loss Prevention) trên nền tảng đám mây AWS. Mục tiêu chính là phát hiện, ngăn chặn và cảnh báo kịp thời khi có hành vi tải lên dữ liệu nhạy cảm vào hệ thống lưu trữ.\nTrong thời đại số hóa và làm việc từ xa, việc đảm bảo dữ liệu nhạy cảm không bị rò rỉ khi người dùng thao tác với hệ thống cloud là một bài toán thiết yếu. Workshop này mô phỏng một kịch bản thực tế: người dùng upload dữ liệu lên hệ thống — và hệ thống sẽ tự động kiểm tra nội dung, xử lý dữ liệu phù hợp, đồng thời ghi log và gửi cảnh báo nếu phát hiện vi phạm chính sách bảo mật.\nTình huống triển khai Người dùng sẽ upload file vào một S3 Upload Bucket. Một hàm AWS Lambda được kích hoạt để kiểm tra nội dung file:\nNếu file chứa thông tin nhạy cảm (ví dụ: số CMND, email, mã số thuế, tài liệu mật\u0026hellip;), Lambda sẽ:\nTự động xoá file khỏi S3. Gửi cảnh báo qua SNS tới quản trị viên. Ghi lại sự kiện trong CloudWatch Logs Nếu file hợp lệ, hệ thống sẽ:\nDi chuyển file sang S3 chính để lưu trữ lâu dài. Toàn bộ hoạt động đều được giám sát và ghi lại bởi các dịch vụ AWS như , CloudWatch, VPC Flow Logs.\nCác dịch vụ AWS sử dụng Amazon S3: Lưu trữ dữ liệu người dùng (Upload \u0026amp; Chính). AWS Lambda: Kiểm tra và xử lý nội dung file theo thời gian thực. Amazon SNS: Gửi cảnh báo khi phát hiện dữ liệu nhạy cảm. CloudWatch: Theo dõi log, hiệu suất và sự kiện hệ thống. IAM: Kiểm soát phân quyền và truy cập dịch vụ. VPC + VPC Flow Logs: Giám sát luồng mạng và phát hiện truy cập bất thường. EC2 (tuỳ chọn): Môi trường giả lập người dùng hoặc host công cụ kiểm tra. Mục tiêu của Project Sau khi hoàn thành Project, người học sẽ:\nHiểu rõ quy trình phát hiện và ngăn chặn thất thoát dữ liệu trên cloud. Nắm được cách phối hợp nhiều dịch vụ AWS để tự động hoá kiểm tra và cảnh báo. Thiết kế được kiến trúc DLP đơn giản, ứng dụng được trong thực tế doanh nghiệp. Biết cách xây dựng hệ thống log, audit và phản ứng theo sự kiện bảo mật. Kiến thức yêu cầu trước khi bắt đầu Kiến thức cơ bản về AWS (S3, IAM, Lambda). Hiểu khái niệm về dữ liệu nhạy cảm và rò rỉ dữ liệu. Biết sử dụng AWS Console hoặc CLI để thao tác dịch vụ. "
+},
+{
+	"uri": "//localhost:1313/vi/2-prerequiste/2.1-createec2/",
+	"title": "Chuẩn bị EC2 và VPC",
+	"tags": [],
+	"description": "",
+	"content": "Trong bước này chúng ta sẽ tạo VPC và EC2 để thiết lập môi trường kết nối ảo:\nĐể tìm hiểu cách tạo các EC2 instance và VPC với public/private subnet các bạn có thể tham khảo bài lab :\nGiới thiệu về Amazon IAM Nội dung Tạo VPC Tạo máy chủ Linux public "
+},
+{
+	"uri": "//localhost:1313/vi/",
+	"title": "DLP trên AWS",
+	"tags": [],
+	"description": "",
+	"content": "Triển khai hệ thống DLP trên AWS Tổng quan Trong workshop này, bạn sẽ tìm hiểu cách xây dựng một hệ thống Data Loss Prevention (DLP) trên nền tảng Amazon Web Services (AWS). Hệ thống có khả năng kiểm tra nội dung file tải lên S3, xử lý dữ liệu nhạy cảm bằng AWS Lambda, và cảnh báo tự động thông qua Amazon SNS. Toàn bộ hoạt động sẽ được ghi log để phục vụ mục đích giám sát, phân tích và bảo mật.\nNội dung Giới thiệu về hệ thống DLP và kiến trúc tổng thể Các bước chuẩn bị: tạo VPC, S3, IAM, Lambda Tạo kết nối giữa các thành phần trong hệ thống Thiết lập giám sát với CloudWatch \u0026amp; ghi log hệ thống Triển khai cảnh báo tự động với SNS Kiểm tra hoạt động của hệ thống DLP Dọn dẹp tài nguyên để tránh tốn chi phí "
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/3.1-public-instance/",
+	"title": "Tạo SNS",
+	"tags": [],
+	"description": "",
+	"content": " Tìm Amazon Simple Notification Service Chọn Create Topic Tại trang Create Topic Chọn Standrad Phần Name nhập DLP-test Phần Display name nhập Cảnh báo DLP Cuối cùng chọn Create Topic Tiếp theo Create subscription Ở giao diện sau khi tạo thành công Topic Chọn subscription và Create subscription Ở đây Mục đầu tiên tìm ARN của Topic vừa tạo Mục Protocol chọn Email Mục Endpoint nhập mail muốn nhận thông báo vào Cuối cùng chọn Create subscription Bây giờ bạn sẽ nhận được mail xác nhận Click vào link đã nhận được để xác nhận Sau khi click sẽ nhận được thông báo thành công Giao diện khi thành công "
+},
+{
+	"uri": "//localhost:1313/vi/2-prerequiste/2.1-createec2/2.1.1-createvpc/",
+	"title": "Tạo VPC ",
+	"tags": [],
+	"description": "",
+	"content": "Tạo VPC Lab VPC Truy cập VPC service management console Chọn Your VPC. Chọn Create VPC. Tại trang giao diện Create VPC. Tại Mục Resources to create tích vào ô VPC and more. Tại ô Name tag, điền DLP-VPC. Tại ô IPv4 CIDR, điền: 10.0.0.0/16. Những thứ khác để mặc định. 3. Chọn Create VPC.\nTạo VPC thành công. Setting các Subnet Vào Subnet của VPC. Chọn Subnet Public . Chọn Edit subnet setting. Bặt Enable auto-assign public Ipv4 address Chọn Save "
+},
+{
+	"uri": "//localhost:1313/vi/2-prerequiste/",
+	"title": "Các bước chuẩn bị",
+	"tags": [],
+	"description": "",
+	"content": "Mục tiêu phần này Trong phần này, chúng ta sẽ tiến hành thiết lập các dịch vụ cần thiết để triển khai hệ thống DLP trên AWS, bao gồm các thành phần như: S3, Lambda, SNS, IAM Role, CloudWatch, EC2, VPC và VPC Flow Logs.\nHệ thống giúp phát hiện và xử lý dữ liệu nhạy cảm khi người dùng tải lên thông qua S3 Bucket. Nếu phát hiện dữ liệu vi phạm, Lambda sẽ tự động xoá và gửi cảnh báo qua SNS.\nDanh sách các bước thực hiện: Tạo VPC và SG Tạo EC2 Tạo S3 Buckets Bật VPC Flow Logs (tuỳ chọn) Tạo IAM Role cho Lambda Tạo Lambda Function xử lý dữ liệu Tạo SNS Topic gửi cảnh báo Bật CloudWatch Logs Bạn cần có tài khoản AWS với quyền admin hoặc tối thiểu để thao tác với IAM, S3, Lambda, SNS, CloudWatch và VPC.\n"
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/3.2-createlambda/",
+	"title": "Tạo Lambda",
+	"tags": [],
+	"description": "",
+	"content": " Tạo Lambda Tìm dịch vụ Lambda Chọn Create a function Tại giao diện tạo Lambda Chọn Author from scatch Tiếp theo đặt tên cho Lambda Chọn ngôn ngữ python 3.13 hoặc mới nhất Chọn x86_64 -\u0026gt; chọn Create function Sau khi tạo thành công Lambda ở thanh công cụ chọn Configuration-Permissions Click vào Role Lambda đã được tạo Chúng ta sẽ được chuyển qua IAM để cập nhật các quyền Ở đây Chọn Add permissions-attach policies Tìm AmzonS3ReadOnlyAccess và chọn rồi add permissions Tiếp tục quay lại Lambda-Configuration-trigges Chọn add trigger Add S3\nChọn S3 Chọn S3 đã tạo Chọn Put Phần Suffix-optional ghi .txt Chọn tích và add Tiếp tục quy trình add thêm s3-upload Thêm code vào Lambda Ở phần code, dán đoạn code sau vào Lưu ý chỉnh sửa lại tên S3 và ARN SNS Nhấn Deploy code import boto3\rimport gzip\rimport json\rfrom io import BytesIO\rs3 = boto3.client(\u0026#39;s3\u0026#39;)\rsns = boto3.client(\u0026#39;sns\u0026#39;)\rSNS_TOPIC_ARN = \u0026#39;abc\u0026#39;\rSAFE_BUCKET = \u0026#39;dlp-s3-307\u0026#39; # Bucket đích chứa file hợp lệ\rdef lambda_handler(event, context):\rfor record in event[\u0026#39;Records\u0026#39;]:\rbucket = record[\u0026#39;s3\u0026#39;][\u0026#39;bucket\u0026#39;][\u0026#39;name\u0026#39;]\rkey = record[\u0026#39;s3\u0026#39;][\u0026#39;object\u0026#39;][\u0026#39;key\u0026#39;]\rprint(f\u0026#34;[INFO] Đang xử lý file: {key} từ bucket: {bucket}\u0026#34;)\rtry:\rresponse = s3.get_object(Bucket=bucket, Key=key)\rfile_data = response[\u0026#39;Body\u0026#39;].read()\r# Giải nén nếu file là .gz\rif key.endswith(\u0026#39;.gz\u0026#39;):\rprint(\u0026#34;[INFO] File là định dạng .gz, tiến hành giải nén\u0026#34;)\rwith gzip.GzipFile(fileobj=BytesIO(file_data)) as f:\rlines = f.read().decode(\u0026#39;utf-8\u0026#39;)\relse:\rlines = file_data.decode(\u0026#39;utf-8\u0026#39;)\r# Kiểm tra nội dung nhạy cảm\rif \u0026#39;password\u0026#39; in lines or \u0026#39;gmail.com\u0026#39; in lines:\rprint(f\u0026#34;[ALERT] Phát hiện nội dung nhạy cảm trong file: {key}\u0026#34;)\r# Gửi cảnh báo SNS\rsns.publish(\rTopicArn=SNS_TOPIC_ARN,\rSubject=\u0026#34;CẢNH BÁO DLP\u0026#34;,\rMessage=f\u0026#34;Phát hiện nội dung nhạy cảm trong file \u0026#39;{key}\u0026#39; ở bucket \u0026#39;{bucket}\u0026#39;!\u0026#34;\r)\r# Di chuyển sang quarantine\rsafe_key = f\u0026#34;quarantine/{key}\u0026#34;\rs3.copy_object(Bucket=bucket, CopySource={\u0026#39;Bucket\u0026#39;: bucket, \u0026#39;Key\u0026#39;: key}, Key=safe_key)\rs3.delete_object(Bucket=bucket, Key=key)\rprint(f\u0026#34;[INFO] File {key} đã bị xoá và di chuyển sang {safe_key}\u0026#34;)\relse:\r# Nếu an toàn, chuyển sang bucket chính (dlp-s3-307)\rs3.copy_object(\rBucket=SAFE_BUCKET,\rCopySource={\u0026#39;Bucket\u0026#39;: bucket, \u0026#39;Key\u0026#39;: key},\rKey=key\r)\rs3.delete_object(Bucket=bucket, Key=key)\rprint(f\u0026#34;[OK] File {key} là an toàn → đã chuyển sang bucket \u0026#39;{SAFE_BUCKET}\u0026#39;\u0026#34;)\rexcept Exception as e:\rprint(f\u0026#34;[ERROR] Xảy ra lỗi khi xử lý file {key}: {str(e)}\u0026#34;) "
+},
+{
+	"uri": "//localhost:1313/vi/2-prerequiste/2.2-taos3/",
+	"title": "Tạo S3 và VPC Flow logs",
+	"tags": [],
+	"description": "",
+	"content": "Tạo các S3 Bucket cho DLP Lab Truy cập giao diện quản trị dịch vụ S3 Click chọn Create bucket. Tại giao diện Create bucket: Tại ô Bucket name, nhập dlp-s3-317 . Các phần còn lại giữ mặc định. Cuộn xuống và click Create bucket. LẬP LẠI TRÌNH TỰ TRÊN VÀ TẠO 1 S3 BUCKET UPLOAD thế là có 2 bucket S3 Bucket S3 upload dùng để upload file lên và nếu file không chứa dữ liệu nhạy cảm thì sẽ được chuyển thẳng qua s3 chính Sau khi tạo thành công bucket chọn vào bucket và chọn Coppy ARN Quay lại VPC chọn VPC đã tạo Tiếp theo chọn Flow logs Tiếp tục Create Flow logs Ở giao diện tạo VPC Flow logs Mục name đặt tên cho flow logs Mục Filter chọn ALl Mục Maximum aggreation interval chọn 10minutes Ở mục Destination chọn S3 bucket phần ARN dán ARN của dlp-s3-317 Sau khi đã hoàn thành tất cả Quay lại S3 chọn S3-upload Tạo Event notification Đặt tên cho Event Bỏ qua Prefix Ở phần Suffix nhập .txt thôi Phần Event type chọn PUT "
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/3.3-creates3notify/",
+	"title": "Tạo IAM",
+	"tags": [],
+	"description": "",
+	"content": " Cài đặt IAM Vào IAM vào Role Chọn Create Role Tại trang Create Role Chọn AWS Serviecs Chọn EC2 Chọn Next Tiếp tục chọn Next Ở phần tên đặt tên là dlp-flow-role Cuối cùng Create Role Chọn Role dlp-flow-role Chọn Add Permissions, create inline policy Chọn Json Và thêm code sau, sửa lại Resource {\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Sid\u0026#34;: \u0026#34;AllowVPCTrafficLogsToS3\u0026#34;,\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-s3-317/*\u0026#34;\r}\r]\r} Tiếp theo đặt tên cho Policy cuối cùng Create policy Tiếp tục ở IAM tìm DLP-lambda-xxx khi tạo Lambda đã có sẵn\nChọn Add Permissions, create inline policy Chọn Json tạo các Policy role-s3 role-s3-file role-sns **code S3**\r{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: [\r\u0026#34;s3:GetObject\u0026#34;,\r\u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;s3:DeleteObject\u0026#34;\r],\r\u0026#34;Resource\u0026#34;: [\r\u0026#34;arn:aws:s3:::dlp-upload-staging/*\u0026#34;\r]\r}\r]\r} **code role-s3-file**\r{\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: [\r\u0026#34;s3:GetObject\u0026#34;,\r\u0026#34;s3:DeleteObject\u0026#34;\r],\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-upload-staging/*\u0026#34;\r},\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;s3:PutObject\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:s3:::dlp-s3-307/*\u0026#34;\r}\r]\r} **code sns**\r**chỉnh lại Resource** {\r\u0026#34;Version\u0026#34;: \u0026#34;2012-10-17\u0026#34;,\r\u0026#34;Statement\u0026#34;: [\r{\r\u0026#34;Effect\u0026#34;: \u0026#34;Allow\u0026#34;,\r\u0026#34;Action\u0026#34;: \u0026#34;sns:Publish\u0026#34;,\r\u0026#34;Resource\u0026#34;: \u0026#34;arn:aws:sns:ap-southeast-1:xxxx:DLP-test\u0026#34;\r}\r]\r} "
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/",
+	"title": "Tạo kết nối",
+	"tags": [],
+	"description": "",
+	"content": "Trong bước này, chúng ta sẽ thiết lập phương thức kết nối an toàn đến các máy chủ EC2 trong cả public và private subnet, sử dụng AWS Session Manager – một công cụ mạnh mẽ không yêu cầu mở cổng SSH hay sử dụng Bastion Host.\nViệc cấu hình kết nối như vậy giúp tăng cường bảo mật, tuân thủ chính sách nội bộ, đồng thời đơn giản hoá việc quản trị hệ thống.\nMục tiêu Kết nối đến EC2 public thông qua Session Manager Kết nối các dịch vụ để tạo thành hệ thống DLP "
+},
+{
+	"uri": "//localhost:1313/vi/4-s3log/",
+	"title": "Kết quả hệ thống DLP",
+	"tags": [],
+	"description": "",
+	"content": "Sau khi hoàn tất các bước cấu hình, hệ thống DLP (Data Loss Prevention) trên AWS đã hoạt động ổn định, với khả năng:\nPhát hiện nội dung nhạy cảm như thông tin tài khoản, email cá nhân trong các file .txt, .gz, .log, .pdf Cảnh báo thông qua dịch vụ Amazon SNS gửi về email quản trị Di chuyển file chứa dữ liệu nhạy cảm vào vùng cách ly quarantine/ Ghi nhận log thông qua AWS CloudWatch Ngăn chặn hành vi xóa file nhờ tích hợp CloudTrail theo dõi hoạt động API Minh họa hoạt động Người dùng upload file nhạy cảm Ví dụ: file test2.txt.gz chứa từ khóa \u0026quot;gmail.com\u0026quot;\nPhát hiện nội dung nhạy cảm và thực hiện hành động Gửi cảnh báo qua SNS Di chuyển file vào quarantine/ Ghi log lại trong CloudWatch File bị cách ly thành công Kết luận Hệ thống DLP được triển khai giúp doanh nghiệp:\nTự động hóa việc kiểm tra file đầu vào Bảo vệ dữ liệu nhạy cảm Giảm rủi ro rò rỉ thông tin Đáp ứng yêu cầu bảo mật nội bộ hoặc quy định tuân thủ Hệ thống có thể mở rộng để tích hợp thêm:\nDịch vụ Macie để phát hiện dữ liệu PII nâng cao EventBridge để xử lý các sự kiện phức tạp hơn Hoặc Firewall / WAF nếu triển khai mở rộng lên Web/API. "
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/3.4-createcloudwatch/",
+	"title": "Tạo CloudWatch",
+	"tags": [],
+	"description": "",
+	"content": " Truy cập vào CloudWatch Kiểm tra Log Group Nếu thấy file như hình thì đã thành công Nếu chưa thấy thì upload 1 file lên s3 để hiện log hoặc kiểm tra Vùng Upload file lên S3 Lưu ý: Kiểm tra xem cấp quyền cho EC2-Client Sau khi upload thành công quay lại log Group để kiểm tra log Sau khi đã vào được Log Group kiểm tra các Log mới nhất Click vào log mới nhất sẽ thấy chi tiết Log Vậy là đã thành công ghi nhận Log "
+},
+{
+	"uri": "//localhost:1313/vi/3-accessibilitytoinstances/3.5-s3noti/",
+	"title": "Cấu hình Event Notification cho S3",
+	"tags": [],
+	"description": "",
+	"content": " Truy cập vào S3 Bucket dùng để người dùng upload file (ví dụ: dlp-upload-staging) Click vào S3 đã tạo Chọn tab Properties Kéo xuống phần Event notifications Nhấn Create event notification Đặt tên cho notification, ví dụ: TriggerDLPScan Chọn Event types: PUT Trong phần Suffix, điền: .txt, .gz, .log, .pdf Chọn Destination type: Lambda function Chọn hàm Lambda: DLP-lamb Nhấn Save changes Upload thử một file dạng .txt, .gz, hoặc .log chứa từ khóa nhạy cảm (ví dụ: password, gmail.com) Truy cập CloudWatch Logs để xem Lambda có được kích hoạt hay chưa Nếu cấu hình đúng, Lambda sẽ: Phát hiện nội dung nhạy cảm Gửi cảnh báo qua SNS Di chuyển file sang vùng cách ly (quarantine/) Ghi log vào CloudWatch "
+},
+{
+	"uri": "//localhost:1313/vi/6-cleanup/",
+	"title": "Dọn dẹp tài nguyên DLP",
+	"tags": [],
+	"description": "",
+	"content": "Sau khi hoàn tất bài lab triển khai Hệ thống DLP (Data Loss Prevention) trên AWS, bạn cần thực hiện dọn dẹp tài nguyên để tránh phát sinh chi phí không cần thiết.\nXóa EC2 Instance (nếu có sử dụng client EC2 để upload file) Truy cập giao diện quản trị dịch vụ EC2. Chọn Instances, đánh dấu instance client (nếu có). Chọn Instance state \u0026gt; Terminate instance \u0026gt; Xác nhận Terminate. Xoá Security Group Xoá VPC Truy cập VPC Console. Chọn Your VPCs từ menu bên trái. Chọn VPC bạn đã tạo cho hệ thống DLP (ví dụ tên là DLP-VPC). Chọn Actions \u0026gt; Delete VPC. Nhấn Delete VPC để xác nhận. Xóa Lambda Function Truy cập giao diện AWS Lambda. Tìm function có tên DLP-lamb. Chọn function \u0026gt; Actions \u0026gt; Delete \u0026gt; xác nhận. Xóa SNS Topic \u0026amp; Subscription Truy cập SNS Console. Chọn Topics \u0026gt; chọn topic DLP-Alert-Topic. Chọn Delete topic. Nếu bạn có tạo email subscription, hãy xóa cả phần subscription trước nếu không xóa được topic. Xoá CloudWatch Logs Truy cập CloudWatch Logs. Chọn Log Group /aws/lambda/DLP-lamb và /aws/cloudtrail/DLP \u0026gt; Actions \u0026gt; Delete log group. Xóa S3 Buckets Truy cập S3 Console. Lần lượt xóa các bucket: dlp-upload-staging dlp-s3-307 (bucket chính) Các bucket lưu session logs nếu có Lưu ý: Bạn cần Empty bucket trước khi xóa hoàn toàn. Xóa IAM Role Truy cập IAM Console. Tìm role tên DLP-lamb-role-xxxxx. Chọn role \u0026gt; Delete \u0026gt; xác nhận tên role. "
+},
+{
+	"uri": "//localhost:1313/vi/2-prerequiste/2.1-createec2/2.1.3-createec2linux/",
+	"title": "Tạo Public Linux EC2",
+	"tags": [],
+	"description": "",
+	"content": " Truy cập giao diện quản trị dịch vụ EC2 Chọn Instances. Chọn Launch instances. Tại trang Launch an instance. Ở mục Name and tags điền DLP-Client. Tại mục Application and OS Images (Amazon Machine Image), Click chọn Amazon Linux. Tại mục Instance type. Click chọn t2.micro. Tại mục Key pair name - required chọn Create new key pair. Tại giao diện Create key pair. Key pair name điền Client-key. Còn lại để mặc định. Nhấn Create key pair. Cấu hình Network settings. Chọn Edit. VPC - required chọn DLP-VPC. Subnet chọn project-subnet-public1-us-east-1a. Firewall (security groups) chọn Create sercurity group. security groups name đặt tên SG-client. Sau đó nhấn Launch instance. Đợi 5-10p các EC2 2/2 checks là khởi tạo thành công "
+},
+{
+	"uri": "//localhost:1313/vi/categories/",
+	"title": "Categories",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/vi/tags/",
+	"title": "Tags",
+	"tags": [],
+	"description": "",
+	"content": ""
+}]
