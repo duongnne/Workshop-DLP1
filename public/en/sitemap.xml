@@ -158,17 +158,17 @@
                 href="//localhost:1313/4-s3log/"
                 />
   </url><url>
-    <loc>//localhost:1313/6-cleanup/</loc>
+    <loc>//localhost:1313/5-cleanup/</loc>
     <lastmod>2025-06-14T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="vi"
-                href="//localhost:1313/vi/6-cleanup/"
+                href="//localhost:1313/vi/5-cleanup/"
                 />
     <xhtml:link
                 rel="alternate"
                 hreflang="en"
-                href="//localhost:1313/6-cleanup/"
+                href="//localhost:1313/5-cleanup/"
                 />
   </url><url>
     <loc>//localhost:1313/3-accessibilitytoinstances/3.5-s3noti/</loc>

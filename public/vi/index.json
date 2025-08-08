@@ -91,7 +91,7 @@
 	"content": " Truy cập vào S3 Bucket dùng để người dùng upload file (ví dụ: dlp-upload-staging) Click vào S3 đã tạo Chọn tab Properties Kéo xuống phần Event notifications Nhấn Create event notification Đặt tên cho notification, ví dụ: TriggerDLPScan Chọn Event types: PUT Trong phần Suffix, điền: .txt, .gz, .log, .pdf Chọn Destination type: Lambda function Chọn hàm Lambda: DLP-lamb Nhấn Save changes Upload thử một file dạng .txt, .gz, hoặc .log chứa từ khóa nhạy cảm (ví dụ: password, gmail.com) Truy cập CloudWatch Logs để xem Lambda có được kích hoạt hay chưa Nếu cấu hình đúng, Lambda sẽ: Phát hiện nội dung nhạy cảm Gửi cảnh báo qua SNS Di chuyển file sang vùng cách ly (quarantine/) Ghi log vào CloudWatch "
 },
 {
-	"uri": "//localhost:1313/vi/6-cleanup/",
+	"uri": "//localhost:1313/vi/5-cleanup/",
 	"title": "Dọn dẹp tài nguyên DLP",
 	"tags": [],
 	"description": "",

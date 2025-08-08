@@ -84,7 +84,7 @@
 	"content": "After completing all configuration steps, the DLP (Data Loss Prevention) system on AWS is now operating stably, with the following capabilities:\nDetect sensitive content such as account credentials or personal emails in .txt, .gz, .log, and .pdf files Alert via Amazon SNS by sending emails to administrators Move files containing sensitive data to the quarantine/ folder Log activities through AWS CloudWatch Prevent file deletion using CloudTrail to monitor API activities Operation Illustration User uploads a sensitive file Example: A file named test2.txt.gz contains the keyword \u0026quot;gmail.com\u0026quot;\nSensitive content is detected and actions are taken Alert is sent via SNS File is moved to quarantine/ Event is logged in CloudWatch File is successfully quarantined Conclusion This DLP system helps organizations:\nAutomate input file inspection Protect sensitive data Reduce the risk of data leakage Meet internal security requirements or compliance regulations The system is also extendable to integrate with:\nAmazon Macie for advanced PII detection EventBridge for handling more complex events Firewall or WAF if the system is expanded to Web/API "
 },
 {
-	"uri": "//localhost:1313/6-cleanup/",
+	"uri": "//localhost:1313/5-cleanup/",
 	"title": "Clean Up DLP Resources",
 	"tags": [],
 	"description": "",
