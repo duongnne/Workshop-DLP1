@@ -14,10 +14,10 @@ Trong workshop này, bạn sẽ tìm hiểu cách xây dựng một hệ thống
 
 ### Nội dung
 
-1. Giới thiệu về hệ thống DLP và kiến trúc tổng thể
-2. Các bước chuẩn bị: tạo VPC, S3, IAM, Lambda
-3. Tạo kết nối giữa các thành phần trong hệ thống
-4. Thiết lập giám sát với CloudWatch & ghi log hệ thống
-5. Triển khai cảnh báo tự động với SNS
-6. Kiểm tra hoạt động của hệ thống DLP
-7. Dọn dẹp tài nguyên để tránh tốn chi phí
++ Giới thiệu về hệ thống DLP và kiến trúc tổng thể
++ Các bước chuẩn bị: tạo VPC, S3, IAM, Lambda
++ Tạo kết nối giữa các thành phần trong hệ thống
++ Thiết lập giám sát với CloudWatch & ghi log hệ thống
++ Triển khai cảnh báo tự động với SNS
++ Kiểm tra hoạt động của hệ thống DLP
++ Dọn dẹp tài nguyên để tránh tốn chi phí

@@ -13,10 +13,10 @@ In this workshop, you will learn how to build a **Data Loss Prevention (DLP)** s
 
 ### Content
 
-1. Introduction to the DLP system and overall architecture  
-2. Preparation steps: create VPC, S3, IAM, Lambda  
-3. Connecting the components of the system  
-4. Monitoring setup with CloudWatch & system logging  
-5. Setting up automated alerts using SNS  
-6. Testing the DLP system functionality  
-7. Cleaning up resources to avoid unnecessary costs  
++ Introduction to the DLP system and overall architecture  
++ Preparation steps: create VPC, S3, IAM, Lambda  
++ Connecting the components of the system  
++ Monitoring setup with CloudWatch & system logging  
++ Setting up automated alerts using SNS  
++ Testing the DLP system functionality  
++ Cleaning up resources to avoid unnecessary costs  
